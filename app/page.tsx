@@ -127,6 +127,29 @@ export default function HomePage() {
     useState(false);
 
   // ==================================================
+  // SAVED (FAVOURITE) PROPERTIES — stored in this browser only
+  // ==================================================
+
+  const [favourites, setFavourites] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("hc_favourites");
+      if (saved) setFavourites(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  function toggleFavourite(id: string) {
+    setFavourites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("hc_favourites", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
+
+  // ==================================================
   // LOAD PROPERTY IMAGES
   // ==================================================
 
@@ -823,6 +846,7 @@ export default function HomePage() {
 
   return (
     <main
+      className="hc-root"
       style={{
         minHeight: "100vh",
         background: "#F7F9FC",
@@ -835,428 +859,87 @@ export default function HomePage() {
           HEADER
       ================================================== */}
 
-      <header
-        style={{
-          background: "#0B3B75",
-          color: "white",
-          padding: "18px 22px",
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          boxShadow:
-            "0 2px 10px rgba(0,0,0,0.12)",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: "1150px",
-            margin: "auto",
-            display: "flex",
-            justifyContent:
-              "space-between",
-            alignItems: "center",
-            gap: "15px",
-            flexWrap: "wrap",
-          }}
-        >
-          <Link
-            href="/"
-            style={{
-              color: "white",
-              textDecoration:
-                "none",
-            }}
-          >
-            <div
-              style={{
-                fontWeight:
-                  "bold",
-                fontSize:
-                  "22px",
-              }}
-            >
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                <img
-                  src="/logo-icon.svg"
-                  alt="House Connect logo"
-                  width={34}
-                  height={34}
-                  style={{ borderRadius: "8px" }}
-                />
-                HOUSE CONNECT
-              </span>
-            </div>
-
-            <div
-              style={{
-                fontSize:
-                  "11px",
-                letterSpacing:
-                  "1.5px",
-                opacity:
-                  0.85,
-                marginTop:
-                  "3px",
-              }}
-            >
-              FIND • CONNECT • LIVE
-            </div>
+      <header className="hc-header">
+        <div className="hc-header-in">
+          <Link href="/" className="hc-logo">
+            <img src="/logo-icon.svg" alt="" width={30} height={30} />
+            <span>House Connect</span>
           </Link>
-
-          <nav
-            style={{
-              display:
-                "flex",
-              alignItems:
-                "center",
-              gap: "8px",
-              flexWrap:
-                "wrap",
-            }}
-          >
-            <Link
-              href="/"
-              style={{
-                color:
-                  "white",
-                textDecoration:
-                  "none",
-                padding:
-                  "9px 12px",
-                borderRadius:
-                  "7px",
-                background:
-                  "rgba(255,255,255,0.12)",
+          <nav className="hc-nav" aria-label="Main">
+            <Link href="/" className="hc-nav-on">Home</Link>
+            <a
+              href="#properties"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                document.getElementById("hc-search")?.focus();
               }}
             >
-              Home
-            </Link>
-
-            <Link
-              href="/landlord"
-              style={{
-                color:
-                  "white",
-                textDecoration:
-                  "none",
-                padding:
-                  "9px 12px",
-              }}
-            >
-              List Property
-            </Link>
-
-            <Link
-              href="/tenant"
-              style={{
-                color:
-                  "white",
-                textDecoration:
-                  "none",
-                padding:
-                  "9px 12px",
-              }}
-            >
-              Tenant Account
-            </Link>
-
-            <Link
-              href="/auth?mode=login"
-              style={{
-                color: "#0B3B75",
-                background: "white",
-                fontWeight: "bold",
-                textDecoration: "none",
-                padding: "9px 14px",
-                borderRadius: "7px",
-              }}
-            >
-              Landlord Login
-            </Link>
+              Search
+            </a>
+            <Link href="/tenant">Account</Link>
+            <Link href="/auth?mode=login">Landlord Login</Link>
+            <Link href="/landlord" className="hc-nav-cta">List Property</Link>
           </nav>
+          <Link href="/tenant" className="hc-acc" aria-label="Account">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6" /></svg>
+          </Link>
         </div>
       </header>
 
-      {/* ==================================================
-          HERO
-      ================================================== */}
-
-      <section
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(11,59,117,0.78) 0%, rgba(21,90,168,0.60) 100%), url('/images/hero.jpg') center/cover, linear-gradient(135deg, #0B3B75 0%, #155AA8 100%)",
-          color:
-            "white",
-          padding:
-            "55px 20px 130px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 190"
-          preserveAspectRatio="xMidYMax slice"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            width: "100%",
-            height: "150px",
-            pointerEvents: "none",
-          }}
-        >
-          <circle cx="1180" cy="60" r="38" fill="#F5B83D" opacity="0.22" />
-          <path
-            d="M0 150 Q240 90 480 135 T960 120 T1440 135 L1440 190 L0 190Z"
-            fill="#155AA8"
-            opacity="0.55"
-          />
-          <path
-            d="M0 170 Q300 130 620 160 T1200 150 T1440 160 L1440 190 L0 190Z"
-            fill="#0B3B75"
-            opacity="0.85"
-          />
-          {[120, 330, 540, 760, 980, 1190, 1350].map((x, i) => {
-            const h = 34 + ((i * 13) % 22);
-            const w = 50 + ((i * 7) % 18);
-            const y = 176 - h;
-            return (
-              <g key={x}>
-                <rect x={x} y={y} width={w} height={h} fill="#082B54" />
-                <polygon
-                  points={`${x - 5},${y} ${x + w / 2},${y - 20} ${x + w + 5},${y}`}
-                  fill="#082B54"
-                />
-                <rect x={x + 10} y={y + 10} width="9" height="11" fill="#F5B83D" />
-                <rect x={x + w - 19} y={y + 10} width="9" height="11" fill="#F5B83D" opacity="0.7" />
-              </g>
-            );
-          })}
-          <rect x="0" y="176" width="1440" height="14" fill="#082B54" />
-        </svg>
-
-        <div
-          style={{
-            maxWidth:
-              "950px",
-            margin:
-              "auto",
-            textAlign:
-              "center",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              marginBottom: "16px",
+      {/* HERO */}
+      <section className="hc-hero">
+        <div className="hc-hero-in">
+          <h1>Find a place you can trust.</h1>
+          <span className="hc-bar" />
+          <form
+            className="hc-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
-            <img
-              src="/logo-icon.svg"
-              alt="House Connect logo"
-              width={84}
-              height={84}
-              style={{
-                display: "block",
-                borderRadius: "20px",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
-              }}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <input
+              id="hc-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search area, estate or property"
+              aria-label="Search properties"
             />
-          </div>
-
-          <h1
-            style={{
-              fontSize:
-                "clamp(30px, 6vw, 48px)",
-              margin:
-                "0 0 12px",
-            }}
-          >
-            Find a place you
-            can trust.
-          </h1>
-
-          <p
-            style={{
-              maxWidth:
-                "680px",
-              margin:
-                "0 auto 25px",
-              fontSize:
-                "18px",
-              lineHeight:
-                "1.6",
-              opacity:
-                0.92,
-            }}
-          >
-            Discover verified
-            properties on House
-            Connect and request
-            viewings directly.
-          </p>
-
-          <div
-            style={{
-              display:
-                "flex",
-              justifyContent:
-                "center",
-              gap:
-                "12px",
-              flexWrap:
-                "wrap",
-            }}
-          >
-            <a
-              href="#properties"
-              style={{
-                display:
-                  "inline-block",
-                padding:
-                  "13px 22px",
-                background:
-                  "white",
-                color:
-                  "#0B3B75",
-                borderRadius:
-                  "9px",
-                textDecoration:
-                  "none",
-                fontWeight:
-                  "bold",
-              }}
-            >
-              FIND A PROPERTY
-            </a>
-
-            <Link
-              href="/landlord"
-              style={{
-                display:
-                  "inline-block",
-                padding:
-                  "13px 22px",
-                background:
-                  "transparent",
-                color:
-                  "white",
-                border:
-                  "1px solid rgba(255,255,255,0.7)",
-                borderRadius:
-                  "9px",
-                textDecoration:
-                  "none",
-                fontWeight:
-                  "bold",
-              }}
-            >
-              LIST YOUR PROPERTY
-            </Link>
-          </div>
+            <button type="submit">Search</button>
+          </form>
         </div>
       </section>
 
-      {/* ==================================================
-          PROPERTY AREA
-      ================================================== */}
-
-      <section
-        id="properties"
-        style={{
-          maxWidth:
-            "1150px",
-          margin:
-            "35px auto",
-          padding:
-            "0 20px",
-        }}
-      >
-        <div
-          style={{
-            display:
-              "flex",
-            justifyContent:
-              "space-between",
-            alignItems:
-              "flex-end",
-            gap:
-              "15px",
-            flexWrap:
-              "wrap",
-            marginBottom:
-              "20px",
-          }}
-        >
-          <div>
-            <h2
-              style={{
-                color:
-                  "#0B3B75",
-                margin:
-                  "0 0 6px",
-              }}
+      {/* PROPERTIES */}
+      <section id="properties" className="hc-props">
+        <div className="hc-chips">
+          {["All", "House", "Apartment", "Room", "Studio", "Commercial"].map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={filter === item ? "on" : ""}
+              onClick={() => setFilter(item as PropertyFilter)}
             >
-              Available Properties
-            </h2>
-
-            <p
-              style={{
-                color:
-                  "#627D98",
-                margin:
-                  0,
-              }}
-            >
-              Browse properties
-              verified by House
-              Connect.
-            </p>
-          </div>
-
-          <button
-            onClick={
-              loadProperties
-            }
-            disabled={
-              loading
-            }
-            style={{
-              padding:
-                "10px 16px",
-              background:
-                "white",
-              color:
-                "#0B3B75",
-              border:
-                "1px solid #CBD5E1",
-              borderRadius:
-                "8px",
-              cursor:
-                loading
-                  ? "not-allowed"
-                  : "pointer",
-              fontWeight:
-                "bold",
-            }}
-          >
-            {loading
-              ? "REFRESHING..."
-              : "↻ REFRESH"}
-          </button>
+              {item}
+            </button>
+          ))}
         </div>
-
+        <div className="hc-sh">
+          <h2 className="hc-h2">
+            Available Properties
+            {!loading && <small>{filteredProperties.length}</small>}
+          </h2>
+          <div className="hc-sh-actions">
+            <button type="button" className="hc-link" onClick={clearFilters}>See all</button>
+            <button type="button" className="hc-refresh" onClick={loadProperties} disabled={loading} aria-label="Refresh properties">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>
+            </button>
+          </div>
+        </div>
+        <details className="hc-more">
+          <summary>More filters</summary>
         <div
           style={{
             background:
@@ -1464,66 +1147,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <div
-          style={{
-            display:
-              "flex",
-            gap:
-              "8px",
-            flexWrap:
-              "wrap",
-            marginBottom:
-              "25px",
-          }}
-        >
-          {[
-            "All",
-            "House",
-            "Apartment",
-            "Room",
-            "Studio",
-            "Commercial",
-          ].map(
-            (item) => (
-              <button
-                key={
-                  item
-                }
-                onClick={() =>
-                  setFilter(
-                    item as PropertyFilter
-                  )
-                }
-                style={{
-                  padding:
-                    "9px 15px",
-                  borderRadius:
-                    "20px",
-                  border:
-                    "1px solid #CBD5E1",
-                  background:
-                    filter ===
-                    item
-                      ? "#0B3B75"
-                      : "white",
-                  color:
-                    filter ===
-                    item
-                      ? "white"
-                      : "#102A43",
-                  cursor:
-                    "pointer",
-                  fontWeight:
-                    "bold",
-                }}
-              >
-                {
-                  item
-                }
-              </button>
-            )
-          )}
-        </div>
+        </details>
 
         {error && (
           <div
@@ -1687,36 +1311,9 @@ export default function HomePage() {
           filteredProperties.length >
             0 && (
             <>
-              <p
-                style={{
-                  color:
-                    "#627D98",
-                  marginBottom:
-                    "15px",
-                }}
-              >
-                Showing{" "}
-                <strong>
-                  {
-                    filteredProperties.length
-                  }
-                </strong>{" "}
-                {filteredProperties.length ===
-                1
-                  ? "property"
-                  : "properties"}
-              </p>
+              
 
-              <div
-                style={{
-                  display:
-                    "grid",
-                  gridTemplateColumns:
-                    "repeat(auto-fit, minmax(280px, 1fr))",
-                  gap:
-                    "20px",
-                }}
-              >
+              <div className="hc-grid">
                 {filteredProperties.map(
                   (
                     property
@@ -1731,307 +1328,56 @@ export default function HomePage() {
 
                     return (
                       <article
-                        key={
-                          property.id
+                      key={property.id}
+                      className="hc-card"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View ${property.title}`}
+                      onClick={() => openProperty(property)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openProperty(property);
                         }
-                        style={{
-                          background:
-                            "white",
-                          border:
-                            "1px solid #D7E0EA",
-                          borderRadius:
-                            "14px",
-                          overflow:
-                            "hidden",
-                          boxShadow:
-                            "0 4px 14px rgba(16,42,67,0.06)",
-                        }}
-                      >
-                        <div
-                          style={{
-                            height:
-                              "200px",
-                            background:
-                              "#E8F1FA",
-                            position:
-                              "relative",
-                            overflow:
-                              "hidden",
+                      }}
+                    >
+                      <div className="hc-photo">
+                        {firstImage ? (
+                          <img src={firstImage.public_url} alt={property.title} loading="lazy" />
+                        ) : (
+                          <div className="hc-nophoto">No photo yet</div>
+                        )}
+                        <span className="hc-ver">
+                          <svg viewBox="0 0 20 20" width="11" height="11"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                          Verified
+                        </span>
+                        <button
+                          type="button"
+                          className={"hc-heart" + (favourites.includes(property.id) ? " on" : "")}
+                          aria-label={favourites.includes(property.id) ? "Remove from saved" : "Save property"}
+                          aria-pressed={favourites.includes(property.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavourite(property.id);
                           }}
                         >
-                          {firstImage ? (
-                            <img
-                              src={
-                                firstImage.public_url
-                              }
-                              alt={
-                                property.title
-                              }
-                              style={{
-                                width:
-                                  "100%",
-                                height:
-                                  "100%",
-                                objectFit:
-                                  "cover",
-                                display:
-                                  "block",
-                              }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                width:
-                                  "100%",
-                                height:
-                                  "100%",
-                                display:
-                                  "flex",
-                                alignItems:
-                                  "center",
-                                justifyContent:
-                                  "center",
-                                flexDirection:
-                                  "column",
-                                fontSize:
-                                  "55px",
-                              }}
-                            >
-                              🏠
-
-                              <span
-                                style={{
-                                  fontSize:
-                                    "12px",
-                                  color:
-                                    "#627D98",
-                                  marginTop:
-                                    "5px",
-                                }}
-                              >
-                                Photo
-                                unavailable
-                              </span>
-                            </div>
-                          )}
-
-                          <span
-                            style={{
-                              position:
-                                "absolute",
-                              top:
-                                "12px",
-                              left:
-                                "12px",
-                              background:
-                                "#0B3B75",
-                              color:
-                                "white",
-                              padding:
-                                "6px 10px",
-                              borderRadius:
-                                "6px",
-                              fontSize:
-                                "11px",
-                              fontWeight:
-                                "bold",
-                            }}
-                          >
-                            ✓ VERIFIED
-                          </span>
-
-                          {images.length >
-                            0 && (
-                            <span
-                              style={{
-                                position:
-                                  "absolute",
-                                bottom:
-                                  "12px",
-                                right:
-                                  "12px",
-                                background:
-                                  "rgba(0,0,0,0.7)",
-                                color:
-                                  "white",
-                                padding:
-                                  "6px 9px",
-                                borderRadius:
-                                  "6px",
-                                fontSize:
-                                  "12px",
-                                fontWeight:
-                                  "bold",
-                              }}
-                            >
-                              📷{" "}
-                              {
-                                images.length
-                              }{" "}
-                              photo
-                              {images.length ===
-                              1
-                                ? ""
-                                : "s"}
-                            </span>
-                          )}
+                          <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 7.8 3.6 5 6.6 5c2 0 3.700 1.100 5.400 3.200C13.700 6.100 15.400 5 17.400 5c3 0 5 2.800 3.900 6.100-1.800 4.800-9.300 9.400-9.300 9.400z" /></svg>
+                        </button>
+                      </div>
+                      <div className="hc-body">
+                        <div className="hc-price">
+                          UGX {formatRent(property.monthly_rent)}
+                          <small>/month</small>
                         </div>
-
-                        <div
-                          style={{
-                            padding:
-                              "20px",
-                          }}
-                        >
-                          <h3
-                            style={{
-                              color:
-                                "#0B3B75",
-                              margin:
-                                "0 0 8px",
-                              fontSize:
-                                "20px",
-                            }}
-                          >
-                            {
-                              property.title
-                            }
-                          </h3>
-
-                          <p
-                            style={{
-                              color:
-                                "#627D98",
-                              margin:
-                                "0 0 8px",
-                            }}
-                          >
-                            📍{" "}
-                            {
-                              property.location
-                            }
-                          </p>
-
-                          <div
-                            style={{
-                              display:
-                                "flex",
-                              gap:
-                                "8px",
-                              flexWrap:
-                                "wrap",
-                              marginBottom:
-                                "15px",
-                            }}
-                          >
-                            <span
-                              style={{
-                                background:
-                                  "#F0F4F8",
-                                padding:
-                                  "6px 9px",
-                                borderRadius:
-                                  "6px",
-                                fontSize:
-                                  "13px",
-                              }}
-                            >
-                              🏠{" "}
-                              {
-                                property.property_type
-                              }
-                            </span>
-
-                            {property.bedrooms !==
-                              null && (
-                              <span
-                                style={{
-                                  background:
-                                    "#F0F4F8",
-                                  padding:
-                                    "6px 9px",
-                                  borderRadius:
-                                    "6px",
-                                  fontSize:
-                                    "13px",
-                                }}
-                              >
-                                🛏️{" "}
-                                {
-                                  property.bedrooms
-                                }{" "}
-                                bedroom
-                                {property.bedrooms ===
-                                1
-                                  ? ""
-                                  : "s"}
-                              </span>
-                            )}
-                          </div>
-
-                          <div
-                            style={{
-                              marginBottom:
-                                "15px",
-                            }}
-                          >
-                            <span
-                              style={{
-                                fontSize:
-                                  "12px",
-                                color:
-                                  "#627D98",
-                              }}
-                            >
-                              MONTHLY RENT
-                            </span>
-
-                            <div
-                              style={{
-                                color:
-                                  "#0B3B75",
-                                fontWeight:
-                                  "bold",
-                                fontSize:
-                                  "20px",
-                              }}
-                            >
-                              UGX{" "}
-                              {formatRent(
-                                property.monthly_rent
-                              )}
-                            </div>
-                          </div>
-
-                          <button
-                            onClick={() =>
-                              openProperty(
-                                property
-                              )
-                            }
-                            style={{
-                              width:
-                                "100%",
-                              padding:
-                                "13px",
-                              background:
-                                "#0B3B75",
-                              color:
-                                "white",
-                              border:
-                                "none",
-                              borderRadius:
-                                "8px",
-                              cursor:
-                                "pointer",
-                              fontWeight:
-                                "bold",
-                            }}
-                          >
-                            VIEW PROPERTY
-                          </button>
-                        </div>
-                      </article>
+                        <h3>{property.title}</h3>
+                        <p className="hc-loc">{property.location}</p>
+                        <p className="hc-meta">
+                          {property.property_type}
+                          {property.bedrooms !== null &&
+                            ` · ${property.bedrooms} bed${property.bedrooms === 1 ? "" : "s"}`}
+                        </p>
+                      </div>
+                    </article>
                     );
                   }
                 )}
@@ -2070,10 +1416,7 @@ export default function HomePage() {
             "1px solid #E1E8F0",
           borderBottom:
             "1px solid #E1E8F0",
-          padding:
-            "50px 20px",
-          marginTop:
-            "20px",
+          padding: "28px 16px", marginTop: "8px",
         }}
       >
         <div
@@ -2247,8 +1590,7 @@ export default function HomePage() {
         style={{
           maxWidth:
             "1000px",
-          margin:
-            "45px auto",
+          margin: "24px auto",
           padding:
             "0 20px",
         }}
@@ -2338,8 +1680,7 @@ export default function HomePage() {
         style={{
           maxWidth:
             "1000px",
-          margin:
-            "45px auto",
+          margin: "24px auto",
           padding:
             "0 20px",
         }}
@@ -3735,16 +3076,41 @@ export default function HomePage() {
           FOOTER
       ================================================== */}
 
+      {!selectedProperty && (
+        <nav className="hc-tabs" aria-label="Main">
+          <Link href="/" className="on">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 11l9-7 9 7v9H3z" /></svg>
+            Home
+          </Link>
+          <a
+            href="#properties"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              document.getElementById("hc-search")?.focus();
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            Search
+          </a>
+          <Link href="/landlord" className="add">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            List
+          </Link>
+          <Link href="/tenant">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6" /></svg>
+            Account
+          </Link>
+        </nav>
+      )}
+
       <footer
         style={{
           background:
             "#082B54",
           color:
             "white",
-          padding:
-            "40px 20px",
-          marginTop:
-            "50px",
+          padding: "28px 16px", marginTop: "24px",
         }}
       >
         <div
