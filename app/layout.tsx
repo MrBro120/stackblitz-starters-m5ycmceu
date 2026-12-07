@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import InstallPrompt from '../components/InstallPrompt';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -10,6 +11,13 @@ const siteUrl = 'https://www.houseconnect.site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  manifest: '/manifest.webmanifest',
+  themeColor: '#0B3B75',
+  appleWebApp: {
+    capable: true,
+    title: 'House Connect',
+    statusBarStyle: 'default',
+  },
   title: 'House Connect',
   description:
     'Find a place you can trust. Discover verified properties on House Connect and request viewings directly.',
@@ -35,7 +43,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        {children}
+        <InstallPrompt />
+      </body>
     </html>
   );
 }
