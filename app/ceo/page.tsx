@@ -658,7 +658,7 @@ export default function CEODashboard() {
                 fontSize: 23,
               }}
             >
-              🏠 HOUSE CONNECT
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><img src="/logo-icon.svg" alt="" width={32} height={32} style={{ borderRadius: 8, display: "block" }} />HOUSE CONNECT</span>
             </strong>
 
             <Link
@@ -825,7 +825,7 @@ export default function CEODashboard() {
               fontSize: 23,
             }}
           >
-            🏠 HOUSE CONNECT
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><img src="/logo-icon.svg" alt="" width={32} height={32} style={{ borderRadius: 8, display: "block" }} />HOUSE CONNECT</span>
           </strong>
 
           <div

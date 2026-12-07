@@ -1842,7 +1842,7 @@ export default function LandlordPage() {
                 fontWeight: "bold",
               }}
             >
-              🏠 HOUSE CONNECT
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><img src="/logo-icon.svg" alt="" width={32} height={32} style={{ borderRadius: 8, display: "block" }} />HOUSE CONNECT</span>
             </div>
 
             <div
