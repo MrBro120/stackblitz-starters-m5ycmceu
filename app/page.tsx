@@ -36,6 +36,15 @@ type PropertyFilter =
   | "Studio"
   | "Commercial";
 
+const CHIP_ICONS: Record<string, string> = {
+  All: "M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z",
+  House: "M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z",
+  Apartment: "M5 21V3h10v6h4v12zm3-14v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm6 0v2h2v-2z",
+  Room: "M3 18V6h2v7h7V8h7a2 2 0 012 2v8h-2v-3H5v3z",
+  Studio: "M6 3h12v18h-3V5H9v16H6z",
+  Commercial: "M3 9l2-5h14l2 5v2a3 3 0 01-5 1 3 3 0 01-4 0 3 3 0 01-4 0 3 3 0 01-5-1zm2 5h14v7H5z",
+};
+
 export default function HomePage() {
   const router = useRouter();
 
@@ -131,6 +140,7 @@ export default function HomePage() {
   // ==================================================
 
   const [favourites, setFavourites] = useState<string[]>([]);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -861,9 +871,9 @@ export default function HomePage() {
 
       <header className="hc-header">
         <div className="hc-header-in">
-          <Link href="/" className="hc-logo">
-            <img src="/logo-icon.svg" alt="" width={30} height={30} />
-            <span>House Connect</span>
+          <Link href="/" className="hc-logo" onClick={() => setMenuOpen(false)}>
+            <img src="/logo-icon.svg" alt="" width={34} height={34} />
+            <span className="hc-bn">HOUSE<br />CONNECT</span>
           </Link>
           <nav className="hc-nav" aria-label="Main">
             <Link href="/" className="hc-nav-on">Home</Link>
@@ -881,17 +891,32 @@ export default function HomePage() {
             <Link href="/auth?mode=login">Landlord Login</Link>
             <Link href="/landlord" className="hc-nav-cta">List Property</Link>
           </nav>
-          <Link href="/tenant" className="hc-acc" aria-label="Account">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6" /></svg>
-          </Link>
+          <button
+            type="button"
+            className="hc-menu-btn"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
         </div>
+        {menuOpen && (
+          <div className="hc-menu" onClick={() => setMenuOpen(false)}>
+            <Link href="/tenant">Tenant Account</Link>
+            <Link href="/auth?mode=login">Landlord Login</Link>
+            <Link href="/landlord">List Property</Link>
+            <Link href="/terms">Terms of Service</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+          </div>
+        )}
       </header>
 
       {/* HERO */}
       <section className="hc-hero">
         <div className="hc-hero-in">
-          <h1>Find a place you can trust.</h1>
-          <span className="hc-bar" />
+          <h1>Find a place<br />you can <em>trust.</em></h1>
+          <svg className="hc-sw" viewBox="0 0 230 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 Q60 -2 130 6 T227 5" fill="none" stroke="#F5B83D" strokeWidth="4" strokeLinecap="round" /></svg>
           <form
             className="hc-search"
             onSubmit={(e) => {
@@ -899,15 +924,16 @@ export default function HomePage() {
               document.getElementById("properties")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
             <input
               id="hc-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search area, estate or property"
+              placeholder="Search location or property…"
               aria-label="Search properties"
             />
-            <button type="submit">Search</button>
+            <button type="submit" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3B75" strokeWidth="2.6" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            </button>
           </form>
         </div>
       </section>
@@ -922,21 +948,14 @@ export default function HomePage() {
               className={filter === item ? "on" : ""}
               onClick={() => setFilter(item as PropertyFilter)}
             >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={CHIP_ICONS[item]} /></svg>
               {item}
             </button>
           ))}
         </div>
         <div className="hc-sh">
-          <h2 className="hc-h2">
-            Available Properties
-            {!loading && <small>{filteredProperties.length}</small>}
-          </h2>
-          <div className="hc-sh-actions">
-            <button type="button" className="hc-link" onClick={clearFilters}>See all</button>
-            <button type="button" className="hc-refresh" onClick={loadProperties} disabled={loading} aria-label="Refresh properties">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>
-            </button>
-          </div>
+          <h2 className="hc-h2">Available Properties</h2>
+          <button type="button" className="hc-link" onClick={clearFilters}>See All →</button>
         </div>
         <details className="hc-more">
           <summary>More filters</summary>
@@ -1348,7 +1367,7 @@ export default function HomePage() {
                           <div className="hc-nophoto">No photo yet</div>
                         )}
                         <span className="hc-ver">
-                          <svg viewBox="0 0 20 20" width="11" height="11"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                          <svg viewBox="0 0 20 20" width="11" height="11"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#1E9E5A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           Verified
                         </span>
                         <button
@@ -1361,21 +1380,24 @@ export default function HomePage() {
                             toggleFavourite(property.id);
                           }}
                         >
-                          <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 7.8 3.6 5 6.6 5c2 0 3.700 1.100 5.400 3.200C13.700 6.100 15.400 5 17.400 5c3 0 5 2.800 3.900 6.100-1.800 4.800-9.300 9.400-9.300 9.400z" /></svg>
+                          <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.6 7.8 3.6 5 6.6 5c2 0 3.7 1.1 5.4 3.2C13.7 6.1 15.4 5 17.4 5c3 0 5 2.8 3.9 6.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
                         </button>
                       </div>
                       <div className="hc-body">
-                        <div className="hc-price">
-                          UGX {formatRent(property.monthly_rent)}
-                          <small>/month</small>
-                        </div>
                         <h3>{property.title}</h3>
-                        <p className="hc-loc">{property.location}</p>
+                        <p className="hc-loc">
+                          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" fill="#0B3B75" /><circle cx="12" cy="10" r="2.5" fill="#fff" /></svg>
+                          <span>{property.location}</span>
+                        </p>
                         <p className="hc-meta">
                           {property.property_type}
                           {property.bedrooms !== null &&
                             ` · ${property.bedrooms} bed${property.bedrooms === 1 ? "" : "s"}`}
                         </p>
+                        <div className="hc-price">
+                          UGX {formatRent(property.monthly_rent)}
+                          <small> / month</small>
+                        </div>
                       </div>
                     </article>
                     );
@@ -1404,350 +1426,37 @@ export default function HomePage() {
           )}
       </section>
 
-      {/* ==================================================
-          HOW HOUSE CONNECT WORKS
-      ================================================== */}
-
-      <section
-        style={{
-          background:
-            "white",
-          borderTop:
-            "1px solid #E1E8F0",
-          borderBottom:
-            "1px solid #E1E8F0",
-          padding: "28px 16px", marginTop: "8px",
-        }}
-      >
-        <div
-          style={{
-            maxWidth:
-              "1000px",
-            margin:
-              "auto",
-            textAlign:
-              "center",
-          }}
-        >
-          <h2
-            style={{
-              color:
-                "#0B3B75",
-            }}
-          >
-            How House Connect
-            Works
-          </h2>
-
-          <p
-            style={{
-              color:
-                "#627D98",
-              marginBottom:
-                "30px",
-            }}
-          >
-            A simple way to find
-            and connect with
-            legitimate property
-            owners.
-          </p>
-
-          <div
-            style={{
-              display:
-                "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(220px, 1fr))",
-              gap:
-                "20px",
-            }}
-          >
-            <div
-              style={{
-                padding:
-                  "25px",
-                border:
-                  "1px solid #D7E0EA",
-                borderRadius:
-                  "12px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize:
-                    "35px",
-                }}
-              >
-                🔎
-              </div>
-
-              <h3>
-                1. Find
-              </h3>
-
-              <p
-                style={{
-                  color:
-                    "#627D98",
-                  lineHeight:
-                    "1.5",
-                }}
-              >
-                Search approved
-                properties by
-                location, type,
-                bedrooms or rent.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding:
-                  "25px",
-                border:
-                  "1px solid #D7E0EA",
-                borderRadius:
-                  "12px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize:
-                    "35px",
-                }}
-              >
-                🤝
-              </div>
-
-              <h3>
-                2. Connect
-              </h3>
-
-              <p
-                style={{
-                  color:
-                    "#627D98",
-                  lineHeight:
-                    "1.5",
-                }}
-              >
-                Create a tenant
-                account and request
-                a viewing directly
-                through House
-                Connect.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding:
-                  "25px",
-                border:
-                  "1px solid #D7E0EA",
-                borderRadius:
-                  "12px",
-              }}
-            >
-              <div
-                style={{
-                  fontSize:
-                    "35px",
-                }}
-              >
-                🏡
-              </div>
-
-              <h3>
-                3. Live
-              </h3>
-
-              <p
-                style={{
-                  color:
-                    "#627D98",
-                  lineHeight:
-                    "1.5",
-                }}
-              >
-                Once your request
-                is accepted, connect
-                with the landlord
-                and arrange your
-                viewing.
-              </p>
-            </div>
+      {/* HOW IT WORKS */}
+      <section className="hc-how">
+        <h2>How House Connect Works</h2>
+        <p className="hc-how-sub">A simple way to find and connect with legitimate property owners.</p>
+        <div className="hc-steps">
+          <div className="hc-st">
+            <div className="hc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></div>
+            <div><b>1. Find</b><span>Search approved properties by location, type, bedrooms or rent.</span></div>
+          </div>
+          <div className="hc-st">
+            <div className="hc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" /></svg></div>
+            <div><b>2. Connect</b><span>Create a tenant account and request a viewing directly through House Connect.</span></div>
+          </div>
+          <div className="hc-st">
+            <div className="hc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><path d="M3 11l9-7 9 7v9H3z" /></svg></div>
+            <div><b>3. Live</b><span>Once your request is accepted, connect with the landlord and arrange your viewing.</span></div>
           </div>
         </div>
       </section>
 
-      {/* ==================================================
-          TENANT CTA
-      ================================================== */}
-
-      <section
-        style={{
-          maxWidth:
-            "1000px",
-          margin: "24px auto",
-          padding:
-            "0 20px",
-        }}
-      >
-        <div
-          style={{
-            background:
-              "#E8F1FA",
-            border:
-              "1px solid #CBD5E1",
-            borderRadius:
-              "15px",
-            padding:
-              "35px",
-            textAlign:
-              "center",
-          }}
-        >
-          <div
-            style={{
-              fontSize:
-                "40px",
-            }}
-          >
-            👤
-          </div>
-
-          <h2
-            style={{
-              marginTop:
-                "10px",
-              color:
-                "#0B3B75",
-            }}
-          >
-            Looking for a home?
-          </h2>
-
-          <p
-            style={{
-              maxWidth:
-                "650px",
-              margin:
-                "0 auto 20px",
-              lineHeight:
-                "1.6",
-              color:
-                "#486581",
-            }}
-          >
-            Create your free
-            tenant account to
-            request viewings and
-            track responses from
-            landlords.
-          </p>
-
-          <Link
-            href="/tenant"
-            style={{
-              display:
-                "inline-block",
-              padding:
-                "13px 22px",
-              background:
-                "#0B3B75",
-              color:
-                "white",
-              borderRadius:
-                "8px",
-              textDecoration:
-                "none",
-              fontWeight:
-                "bold",
-            }}
-          >
-            TENANT ACCOUNT
-          </Link>
+      {/* TENANT + LANDLORD CALLS TO ACTION */}
+      <section className="hc-ctas">
+        <div className="hc-cta c1">
+          <h3>Looking for a home?</h3>
+          <p>Create your free tenant account to request viewings and track responses from landlords.</p>
+          <Link href="/tenant">Tenant Account</Link>
         </div>
-      </section>
-
-      {/* ==================================================
-          LANDLORD CTA
-      ================================================== */}
-
-      <section
-        style={{
-          maxWidth:
-            "1000px",
-          margin: "24px auto",
-          padding:
-            "0 20px",
-        }}
-      >
-        <div
-          style={{
-            background:
-              "#0B3B75",
-            color:
-              "white",
-            borderRadius:
-              "15px",
-            padding:
-              "35px",
-            textAlign:
-              "center",
-          }}
-        >
-          <h2
-            style={{
-              marginTop:
-                0,
-            }}
-          >
-            Have a property
-            to rent?
-          </h2>
-
-          <p
-            style={{
-              maxWidth:
-                "650px",
-              margin:
-                "0 auto 20px",
-              lineHeight:
-                "1.6",
-              opacity:
-                0.9,
-            }}
-          >
-            List your property on
-            House Connect and let
-            genuine property
-            seekers discover it.
-          </p>
-
-          <Link
-            href="/landlord"
-            style={{
-              display:
-                "inline-block",
-              padding:
-                "13px 22px",
-              background:
-                "white",
-              color:
-                "#0B3B75",
-              borderRadius:
-                "8px",
-              textDecoration:
-                "none",
-              fontWeight:
-                "bold",
-            }}
-          >
-            LIST YOUR PROPERTY
-          </Link>
+        <div className="hc-cta c2">
+          <h3>Have a property to rent?</h3>
+          <p>List your property on House Connect and let genuine property seekers discover it.</p>
+          <Link href="/landlord">List Your Property</Link>
         </div>
       </section>
 
@@ -3104,166 +2813,30 @@ export default function HomePage() {
         </nav>
       )}
 
-      <footer
-        style={{
-          background:
-            "#082B54",
-          color:
-            "white",
-          padding: "28px 16px", marginTop: "24px",
-        }}
-      >
-        <div
-          style={{
-            maxWidth:
-              "1100px",
-            margin:
-              "auto",
-            display:
-              "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(220px, 1fr))",
-            gap:
-              "30px",
-            textAlign:
-              "center",
-          }}
-        >
-          <div>
-            <h3
-              style={{
-                marginTop:
-                  0,
-              }}
-            >
-              <span
-                style={{
-                  display: "inline-flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                <img
-                  src="/logo-icon.svg"
-                  alt="House Connect logo"
-                  width={56}
-                  height={56}
-                  style={{ borderRadius: "14px" }}
-                />
-                HOUSE CONNECT
-              </span>
-            </h3>
-
-            <p
-              style={{
-                opacity:
-                  0.8,
-                lineHeight:
-                  "1.6",
-              }}
-            >
-              Find trusted
-              properties, connect
-              with landlords and
-              find your next home.
-            </p>
+      <footer className="hc-ft">
+        <div className="hc-ft-in">
+          <div className="hc-ft-t">
+            <img src="/logo-icon.svg" alt="" width={28} height={28} />
+            <span>House Connect</span>
           </div>
-
-          <div>
-            <h4>
-              QUICK LINKS
-            </h4>
-
-            <p>
-              <Link
-                href="/"
-                style={{
-                  color:
-                    "white",
-                }}
-              >
-                Find Properties
-              </Link>
-            </p>
-
-            <p>
-              <Link
-                href="/tenant"
-                style={{
-                  color:
-                    "white",
-                }}
-              >
-                Tenant Account
-              </Link>
-            </p>
-
-            <p>
-              <Link
-                href="/landlord"
-                style={{
-                  color:
-                    "white",
-                }}
-              >
-                List Property
-              </Link>
-            </p>
-
-            <p>
-              <Link
-                href="/auth?mode=login"
-                style={{ color: "white" }}
-              >
-                Landlord Login
-              </Link>
-            </p>
+          <p>Find trusted properties, connect with landlords and find your next home.</p>
+          <div className="hc-fl">
+            <div>
+              <b>Contact us on WhatsApp</b>
+              <a className="wa" href="https://wa.me/256706166207" target="_blank" rel="noopener noreferrer">
+                <i><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.3.1.8-.1 1.4z" /></svg></i>+256 706 166 207
+              </a>
+              <a className="wa" href="https://wa.me/256777616879" target="_blank" rel="noopener noreferrer">
+                <i><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.3.1.8-.1 1.4z" /></svg></i>+256 777 616 879
+              </a>
+            </div>
+            <div>
+              <b>Legal</b>
+              <Link href="/terms">Terms of Service</Link>
+              <Link href="/privacy">Privacy Policy</Link>
+            </div>
           </div>
-
-          <div>
-            <h4>LEGAL</h4>
-
-            <p>
-              <Link href="/terms" style={{ color: "white" }}>
-                Terms of Service
-              </Link>
-            </p>
-
-            <p>
-              <Link href="/privacy" style={{ color: "white" }}>
-                Privacy Policy
-              </Link>
-            </p>
-          </div>
-
-          <div>
-            <h4>
-              HOUSE CONNECT
-            </h4>
-
-            <p
-              style={{
-                opacity:
-                  0.8,
-              }}
-            >
-              FIND • CONNECT • LIVE
-            </p>
-
-            <p
-              style={{
-                opacity:
-                  0.7,
-                fontSize:
-                  "13px",
-              }}
-            >
-              ©{" "}
-              {new Date().getFullYear()}{" "}
-              House Connect
-            </p>
-          </div>
+          <div className="hc-cp">Find • Connect • Live · © {new Date().getFullYear()} House Connect</div>
         </div>
       </footer>
     </main>
