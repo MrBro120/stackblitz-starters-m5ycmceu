@@ -2530,7 +2530,7 @@ export default function LandlordPage() {
                         "22px",
                     }}
                   >
-                    🏠
+                    <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                   </div>
 
                   <div
@@ -2880,7 +2880,7 @@ export default function LandlordPage() {
                       "42px",
                   }}
                 >
-                  🏠
+                  <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                 </div>
 
                 <strong>
@@ -3004,7 +3004,7 @@ export default function LandlordPage() {
                                   "45px",
                               }}
                             >
-                              🏠
+                              <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                             </div>
                           )}
 

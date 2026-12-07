@@ -1238,7 +1238,7 @@ export default function HomePage() {
                   "10px",
               }}
             >
-              🏠
+              <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
             </div>
 
             <strong>
@@ -1271,7 +1271,7 @@ export default function HomePage() {
                     "50px",
                 }}
               >
-                🏠
+                <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
               </div>
 
               <h3>
@@ -2084,7 +2084,7 @@ export default function HomePage() {
                             "10px",
                         }}
                       >
-                        🏠
+                        <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                       </div>
 
                       <strong>

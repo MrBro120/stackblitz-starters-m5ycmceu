@@ -2049,7 +2049,7 @@ export default function TenantPage() {
                           "50px",
                       }}
                     >
-                      🏠
+                      <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                     </div>
 
                     <h3>
@@ -2203,7 +2203,7 @@ export default function TenantPage() {
                                       "55px",
                                   }}
                                 >
-                                  🏠
+                                  <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                                 </div>
                               )}
 
@@ -2581,7 +2581,7 @@ export default function TenantPage() {
                             "45px",
                         }}
                       >
-                        🏠
+                        <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                       </div>
 
                       <h3>
@@ -2994,7 +2994,7 @@ export default function TenantPage() {
                     "50px",
                 }}
               >
-                🏠
+                <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
               </div>
 
               <h1
@@ -3931,7 +3931,7 @@ export default function TenantPage() {
                       "70px",
                   }}
                 >
-                  🏠
+                  <img src="/logo-icon.svg" alt="House Connect" width={68} height={68} style={{ borderRadius: 13, display: "block", margin: "0 auto" }} />
                 </div>
               )}
 

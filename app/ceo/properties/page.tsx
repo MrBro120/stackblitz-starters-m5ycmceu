@@ -469,7 +469,7 @@ export default function AdminPropertiesPage() {
 
         {filteredProperties.length === 0 ? (
           <div style={emptyBox}>
-            <div style={{ fontSize: 45 }}>🏠</div>
+            <div><img src="/logo-icon.svg" alt="House Connect" width={60} height={60} style={{ borderRadius: 14, display: "block", margin: "0 auto" }} /></div>
             <h2>No properties found</h2>
             <p style={{ color: "#64748b" }}>
               There are no properties matching the current filter.
