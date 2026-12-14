@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { safeVideoUrl, videoPlatform } from "@/lib/listing";
 import { getImageUrl as buildImageUrl } from "@/lib/images";
 
 /* =========================================================
@@ -47,6 +48,11 @@ type ApprovedProperty = {
   description: string;
   status: string;
   created_at: string;
+  listing_type?: string | null;
+  video_url?: string | null;
+  land_size?: string | null;
+  land_title?: string | null;
+  negotiable?: boolean | null;
   images: PropertyImage[];
 };
 
@@ -222,7 +228,12 @@ export default function TenantPage() {
             bedrooms,
             description,
             status,
-            created_at
+            created_at,
+            listing_type,
+            video_url,
+            land_size,
+            land_title,
+            negotiable
           `
         )
         .eq("status", "Approved")
@@ -2293,7 +2304,7 @@ export default function TenantPage() {
                                   }}
                                 >
                                   {" "}
-                                  / month
+                                  {property.listing_type === "sale" ? (property.negotiable ? "· Negotiable" : "") : "/ month"}
                                 </span>
                               </p>
 
@@ -4123,7 +4134,7 @@ export default function TenantPage() {
                 {formatRent(
                   selectedProperty.monthly_rent
                 )}{" "}
-                / month
+                {selectedProperty.listing_type === "sale" ? "" : "/ month"}
               </h3>
 
               <div
@@ -4198,6 +4209,38 @@ export default function TenantPage() {
                   selectedProperty.description
                 }
               </p>
+
+              {safeVideoUrl(selectedProperty.video_url) && (
+                <div style={{ margin: "0 0 16px" }}>
+                  <a
+                    href={safeVideoUrl(selectedProperty.video_url) as string}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "12px",
+                      background: "#fff",
+                      border: "1.5px solid #0B3B75",
+                      borderRadius: "14px",
+                      padding: "12px",
+                      textDecoration: "none",
+                      color: "#0B3B75",
+                    }}
+                  >
+                    <span style={{ width: 44, height: 44, borderRadius: "50%", background: "#F5B83D", display: "grid", placeItems: "center", flex: "none" }}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="#0B3B75" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+                    </span>
+                    <span>
+                      <b style={{ display: "block", fontSize: "15px" }}>Watch video tour</b>
+                      <span style={{ fontSize: "12px", color: "#4d5f73" }}>
+                        Opens on {videoPlatform(safeVideoUrl(selectedProperty.video_url) as string)} in a new tab
+                      </span>
+                    </span>
+                    <span style={{ marginLeft: "auto", fontSize: "20px" }} aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              )}
 
               {/* ACTION BUTTONS */}
 
@@ -4521,7 +4564,7 @@ export default function TenantPage() {
                 {formatRent(
                   requestProperty.monthly_rent
                 )}{" "}
-                / month
+                {requestProperty.listing_type === "sale" ? "" : "/ month"}
               </p>
             </div>
 

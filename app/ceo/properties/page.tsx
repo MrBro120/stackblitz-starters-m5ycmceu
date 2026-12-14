@@ -12,6 +12,11 @@ type Property = {
   location: string;
   property_type: string;
   monthly_rent: number | string;
+  listing_type?: string | null;
+  video_url?: string | null;
+  land_size?: string | null;
+  land_title?: string | null;
+  negotiable?: boolean | null;
   bedrooms: number | null;
   description: string | null;
   status: string;
@@ -92,7 +97,7 @@ export default function AdminPropertiesPage() {
     const { data, error } = await supabase
       .from("properties")
       .select(
-        "id, landlord_id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at"
+        "id, landlord_id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at, listing_type, video_url, land_size, land_title, negotiable"
       )
       .order("created_at", { ascending: false });
 
@@ -639,11 +644,21 @@ export default function AdminPropertiesPage() {
               />
 
               <Detail
-                label="Monthly Rent"
+                label={selectedProperty.listing_type === "sale" ? "Selling Price" : "Monthly Rent"}
                 value={`UGX ${formatRent(
                   selectedProperty.monthly_rent
                 )}`}
               />
+              {selectedProperty.listing_type === "sale" && (
+                <>
+                  <Detail label="Listing" value="For sale" />
+                  <Detail label="Land Size" value={selectedProperty.land_size || "Not specified"} />
+                  <Detail label="Land Title" value={selectedProperty.land_title || "Not specified"} />
+                </>
+              )}
+              {selectedProperty.video_url && (
+                <Detail label="Video Link" value={selectedProperty.video_url} />
+              )}
 
               <Detail
                 label="Bedrooms"

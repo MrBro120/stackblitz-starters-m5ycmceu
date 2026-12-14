@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { LAND_TITLES, safeVideoUrl } from "@/lib/listing";
 import { getImageUrl as buildImageUrl, R2_PREFIX } from "@/lib/images";
 
 type Property = {
@@ -16,6 +17,11 @@ type Property = {
   status: string;
   rejection_reason?: string | null;
   created_at: string;
+  listing_type?: string | null;
+  video_url?: string | null;
+  land_size?: string | null;
+  land_title?: string | null;
+  negotiable?: boolean | null;
 };
 
 type PropertyImage = {
@@ -53,6 +59,11 @@ type EditForm = {
   monthly_rent: string;
   bedrooms: string;
   description: string;
+  listing_type: string;
+  video_url: string;
+  land_size: string;
+  land_title: string;
+  negotiable: boolean;
 };
 
 const MAX_PHOTOS = 6;
@@ -110,6 +121,7 @@ const PROPERTY_TYPES = [
   "Room",
   "Studio",
   "Commercial",
+  "Land",
 ];
 
 export default function LandlordPage() {
@@ -160,6 +172,11 @@ export default function LandlordPage() {
   const [type, setType] = useState("House");
   const [rent, setRent] = useState("");
   const [bedrooms, setBedrooms] = useState("");
+  const [listingType, setListingType] = useState<"rent" | "sale">("rent");
+  const [landSize, setLandSize] = useState("");
+  const [landTitle, setLandTitle] = useState("");
+  const [negotiable, setNegotiable] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
   const [description, setDescription] = useState("");
 
   const [selectedPhotos, setSelectedPhotos] = useState<
@@ -185,6 +202,11 @@ export default function LandlordPage() {
     monthly_rent: "",
     bedrooms: "",
     description: "",
+    listing_type: "rent",
+    video_url: "",
+    land_size: "",
+    land_title: "",
+    negotiable: false,
   });
 
   const [savingEdit, setSavingEdit] = useState(false);
@@ -489,7 +511,7 @@ export default function LandlordPage() {
       } = await supabase
         .from("properties")
         .select(
-          "id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at"
+          "id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at, listing_type, video_url, land_size, land_title, negotiable"
         )
         .eq("landlord_id", user.id)
         .order("created_at", {
@@ -1109,7 +1131,14 @@ export default function LandlordPage() {
       Number(rent) <= 0
     ) {
       setError(
-        "Complete all required property fields and enter a valid monthly rent."
+        "Complete all required property fields and enter a valid price."
+      );
+      return;
+    }
+
+    if (videoUrl.trim() && !safeVideoUrl(videoUrl)) {
+      setError(
+        "Please paste a valid video link, for example a TikTok, Facebook or YouTube link."
       );
       return;
     }
@@ -1169,13 +1198,16 @@ export default function LandlordPage() {
           bedrooms: bedrooms.trim()
             ? Number(bedrooms)
             : null,
-          description:
-            description.trim() || null,
-          status:
-            "Pending Verification",
+          description: description.trim() || null,
+          listing_type: listingType,
+          video_url: safeVideoUrl(videoUrl),
+          land_size: listingType === "sale" ? landSize.trim() || null : null,
+          land_title: listingType === "sale" ? landTitle || null : null,
+          negotiable: listingType === "sale" ? negotiable : false,
+          status: "Pending Verification",
         })
         .select(
-          "id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at"
+          "id, title, location, property_type, monthly_rent, bedrooms, description, status, rejection_reason, created_at, listing_type, video_url, land_size, land_title, negotiable"
         )
         .single();
 
@@ -1262,8 +1294,12 @@ export default function LandlordPage() {
         property.bedrooms !== undefined
           ? String(property.bedrooms)
           : "",
-      description:
-        property.description || "",
+      description: property.description || "",
+      listing_type: property.listing_type || "rent",
+      video_url: property.video_url || "",
+      land_size: property.land_size || "",
+      land_title: property.land_title || "",
+      negotiable: Boolean(property.negotiable),
     });
 
     setEditError("");
@@ -1318,7 +1354,14 @@ export default function LandlordPage() {
         monthlyRent <= 0
       ) {
         setEditError(
-          "Please enter a valid monthly rent."
+          "Please enter a valid price."
+        );
+        return;
+      }
+
+      if (editForm.video_url.trim() && !safeVideoUrl(editForm.video_url)) {
+        setEditError(
+          "Please paste a valid video link, for example a TikTok, Facebook or YouTube link."
         );
         return;
       }
@@ -1362,7 +1405,14 @@ export default function LandlordPage() {
             monthly_rent: monthlyRent,
             bedrooms: bedroomNumber,
             description: cleanDescription,
-            status: "Pending Verification",
+          listing_type: editForm.listing_type === "sale" ? "sale" : "rent",
+          video_url: safeVideoUrl(editForm.video_url),
+          land_size:
+            editForm.listing_type === "sale" ? editForm.land_size.trim() || null : null,
+          land_title:
+            editForm.listing_type === "sale" ? editForm.land_title || null : null,
+          negotiable: editForm.listing_type === "sale" ? editForm.negotiable : false,
+          status: "Pending Verification",
             rejection_reason: null,
           })
           .eq("id", editingProperty.id)
@@ -1727,6 +1777,11 @@ export default function LandlordPage() {
     setLocation("");
     setRent("");
     setBedrooms("");
+    setListingType("rent");
+    setLandSize("");
+    setLandTitle("");
+    setNegotiable(false);
+    setVideoUrl("");
     setDescription("");
     setType("House");
     setError("");
@@ -3114,7 +3169,7 @@ export default function LandlordPage() {
                             {Number(
                               property.monthly_rent
                             ).toLocaleString()}
-                            /month
+                            {property.listing_type === "sale" ? " · For sale" : "/month"}
                           </strong>
 
                           <p
@@ -4366,7 +4421,31 @@ export default function LandlordPage() {
                     />
                   </label>
 
-                  <label
+                  <div style={{ marginBottom: "16px" }}>
+                <div style={{ fontWeight: 600, marginBottom: "8px" }}>I want to</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                  {(["rent", "sale"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setListingType(option)}
+                      style={{
+                        padding: "12px",
+                        borderRadius: "10px",
+                        border: "1.5px solid #0B3B75",
+                        background: listingType === option ? "#0B3B75" : "#fff",
+                        color: listingType === option ? "#fff" : "#0B3B75",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {option === "rent" ? "Rent it out" : "Sell it"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label
                     style={
                       labelStyle
                     }
@@ -4412,8 +4491,7 @@ export default function LandlordPage() {
                       labelStyle
                     }
                   >
-                    Monthly Rent
-                    (UGX) *
+                    {listingType === "sale" ? "Selling Price (UGX) *" : "Monthly Rent (UGX) *"}
                     <input
                       style={
                         inputStyle
@@ -4460,7 +4538,69 @@ export default function LandlordPage() {
                     />
                   </label>
 
+                  {listingType === "sale" && (
+                <>
+                  <label style={labelStyle}>
+                    Land Size
+                    <input
+                      style={inputStyle}
+                      value={landSize}
+                      onChange={(e) => setLandSize(e.target.value)}
+                      placeholder="e.g. 12 decimals, 50 x 100 ft, 1 acre"
+                    />
+                  </label>
+
+                  <label style={labelStyle}>
+                    Land Title
+                    <select
+                      style={inputStyle}
+                      value={landTitle}
+                      onChange={(e) => setLandTitle(e.target.value)}
+                    >
+                      <option value="">Not specified</option>
+                      {LAND_TITLES.map((title) => (
+                        <option key={title} value={title}>
+                          {title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
                   <label
+                    style={{
+                      ...labelStyle,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={negotiable}
+                      onChange={(e) => setNegotiable(e.target.checked)}
+                      style={{ width: "20px", height: "20px" }}
+                    />
+                    Price is negotiable
+                  </label>
+                </>
+              )}
+
+              <label style={labelStyle}>
+                Video Link (optional)
+                <input
+                  style={inputStyle}
+                  type="url"
+                  inputMode="url"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="Paste your TikTok, Facebook or YouTube link"
+                />
+                <small style={{ display: "block", marginTop: "6px", color: "#627D98", fontWeight: 400 }}>
+                  Post the video on your own account first, then paste its link here. House Connect does not store videos.
+                </small>
+              </label>
+
+              <label
                     style={
                       labelStyle
                     }
@@ -4947,6 +5087,30 @@ export default function LandlordPage() {
                 />
               </label>
 
+              <div style={{ marginBottom: "16px" }}>
+                <div style={{ fontWeight: 600, marginBottom: "8px" }}>I want to</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                  {(["rent", "sale"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setEditForm({ ...editForm, listing_type: option })}
+                      style={{
+                        padding: "12px",
+                        borderRadius: "10px",
+                        border: "1.5px solid #0B3B75",
+                        background: editForm.listing_type === option ? "#0B3B75" : "#fff",
+                        color: editForm.listing_type === option ? "#fff" : "#0B3B75",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {option === "rent" ? "Rent it out" : "Sell it"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <label
                 style={
                   labelStyle
@@ -4997,7 +5161,7 @@ export default function LandlordPage() {
                   labelStyle
                 }
               >
-                Monthly Rent *
+                {editForm.listing_type === "sale" ? "Selling Price (UGX) *" : "Monthly Rent *"}
                 <input
                   style={
                     inputStyle
@@ -5047,6 +5211,68 @@ export default function LandlordPage() {
                     )
                   }
                 />
+              </label>
+
+              {editForm.listing_type === "sale" && (
+                <>
+                  <label style={labelStyle}>
+                    Land Size
+                    <input
+                      style={inputStyle}
+                      value={editForm.land_size}
+                      onChange={(e) => setEditForm({ ...editForm, land_size: e.target.value })}
+                      placeholder="e.g. 12 decimals, 50 x 100 ft, 1 acre"
+                    />
+                  </label>
+
+                  <label style={labelStyle}>
+                    Land Title
+                    <select
+                      style={inputStyle}
+                      value={editForm.land_title}
+                      onChange={(e) => setEditForm({ ...editForm, land_title: e.target.value })}
+                    >
+                      <option value="">Not specified</option>
+                      {LAND_TITLES.map((title) => (
+                        <option key={title} value={title}>
+                          {title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label
+                    style={{
+                      ...labelStyle,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={editForm.negotiable}
+                      onChange={(e) => setEditForm({ ...editForm, negotiable: e.target.checked })}
+                      style={{ width: "20px", height: "20px" }}
+                    />
+                    Price is negotiable
+                  </label>
+                </>
+              )}
+
+              <label style={labelStyle}>
+                Video Link (optional)
+                <input
+                  style={inputStyle}
+                  type="url"
+                  inputMode="url"
+                  value={editForm.video_url}
+                  onChange={(e) => setEditForm({ ...editForm, video_url: e.target.value })}
+                  placeholder="Paste your TikTok, Facebook or YouTube link"
+                />
+                <small style={{ display: "block", marginTop: "6px", color: "#627D98", fontWeight: 400 }}>
+                  Post the video on your own account first, then paste its link here. House Connect does not store videos.
+                </small>
               </label>
 
               <label

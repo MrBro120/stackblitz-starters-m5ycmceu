@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { getImageUrl } from "@/lib/images";
+import { loadApprovedProperties, safeVideoUrl, videoPlatform } from "@/lib/listing";
 
 type Property = {
   id: string;
@@ -16,6 +17,11 @@ type Property = {
   description: string | null;
   status: string;
   created_at: string;
+  listing_type?: string | null;
+  video_url?: string | null;
+  land_size?: string | null;
+  land_title?: string | null;
+  negotiable?: boolean | null;
 };
 
 type PropertyImage = {
@@ -34,7 +40,8 @@ type PropertyFilter =
   | "Apartment"
   | "Room"
   | "Studio"
-  | "Commercial";
+  | "Commercial"
+  | "Land";
 
 const CHIP_ICONS: Record<string, string> = {
   All: "M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z",
@@ -42,6 +49,7 @@ const CHIP_ICONS: Record<string, string> = {
   Apartment: "M5 21V3h10v6h4v12zm3-14v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm6 0v2h2v-2z",
   Room: "M3 18V6h2v7h7V8h7a2 2 0 012 2v8h-2v-3H5v3z",
   Studio: "M6 3h12v18h-3V5H9v16H6z",
+  Land: "M3 19l6-10 4 6 2-3 6 7z",
   Commercial: "M3 9l2-5h14l2 5v2a3 3 0 01-5 1 3 3 0 01-4 0 3 3 0 01-4 0 3 3 0 01-5-1zm2 5h14v7H5z",
 };
 
@@ -141,6 +149,7 @@ export default function HomePage() {
 
   const [favourites, setFavourites] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mode, setMode] = useState<"rent" | "sale">("rent");
 
   useEffect(() => {
     try {
@@ -255,24 +264,7 @@ export default function HomePage() {
     setError("");
 
     try {
-      const {
-        data,
-        error: propertyError,
-      } = await supabase
-        .from("properties")
-        .select(
-          "id, title, location, property_type, monthly_rent, bedrooms, description, status, created_at"
-        )
-        .eq(
-          "status",
-          "Approved"
-        )
-        .order(
-          "created_at",
-          {
-            ascending: false,
-          }
-        );
+      const { data, error: propertyError } = await loadApprovedProperties();
 
       if (propertyError) {
         console.error(
@@ -290,8 +282,8 @@ export default function HomePage() {
         return;
       }
 
-      const loadedProperties =
-        data || [];
+      const loadedProperties = (data ||
+        []) as unknown as Property[];
 
       setProperties(
         loadedProperties
@@ -350,7 +342,9 @@ export default function HomePage() {
               .toLowerCase()
               .includes(searchText);
 
-          const matchesType =
+          const matchesMode = (property.listing_type || "rent") === mode;
+
+        const matchesType =
             filter === "All" ||
             property.property_type
               .toLowerCase() ===
@@ -377,17 +371,13 @@ export default function HomePage() {
                 ));
 
           return (
-            matchesSearch &&
-            matchesType &&
+            matchesMode && matchesSearch && matchesType &&
             matchesRent &&
             matchesBedrooms
           );
         }
       );
-    }, [
-      properties,
-      search,
-      filter,
+    }, [properties, mode, search, filter,
       maxRent,
       bedroomFilter,
     ]);
@@ -938,10 +928,36 @@ export default function HomePage() {
         </div>
       </section>
 
+            <div className="hc-mode" role="group" aria-label="Rent or buy">
+        <button
+          type="button"
+          className={mode === "rent" ? "on" : ""}
+          onClick={() => {
+            setMode("rent");
+            setFilter("All");
+          }}
+        >
+          Rent
+        </button>
+        <button
+          type="button"
+          className={mode === "sale" ? "on" : ""}
+          onClick={() => {
+            setMode("sale");
+            setFilter("All");
+          }}
+        >
+          Buy
+        </button>
+      </div>
+
       {/* PROPERTIES */}
       <section id="properties" className="hc-props">
         <div className="hc-chips">
-          {["All", "House", "Apartment", "Room", "Studio", "Commercial"].map((item) => (
+          {(mode === "sale"
+            ? ["All", "Land", "House", "Apartment", "Commercial"]
+            : ["All", "House", "Apartment", "Room", "Studio", "Commercial"]
+          ).map((item) => (
             <button
               key={item}
               type="button"
@@ -954,7 +970,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="hc-sh">
-          <h2 className="hc-h2">Available Properties</h2>
+          <h2 className="hc-h2">{mode === "sale" ? "Properties for Sale" : "Available Properties"}</h2>
           <button type="button" className="hc-link" onClick={clearFilters}>See All →</button>
         </div>
         <details className="hc-more">
@@ -1366,6 +1382,13 @@ export default function HomePage() {
                         ) : (
                           <div className="hc-nophoto">No photo yet</div>
                         )}
+                        {property.listing_type === "sale" && <span className="hc-tag">For Sale</span>}
+                        {safeVideoUrl(property.video_url) && (
+                          <span className="hc-vid">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+                            Video
+                          </span>
+                        )}
                         <span className="hc-ver">
                           <svg viewBox="0 0 20 20" width="11" height="11"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#1E9E5A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           Verified
@@ -1391,12 +1414,18 @@ export default function HomePage() {
                         </p>
                         <p className="hc-meta">
                           {property.property_type}
+                          {property.land_size ? ` · ${property.land_size}` : ""}
                           {property.bedrooms !== null &&
+                            property.property_type !== "Land" &&
                             ` · ${property.bedrooms} bed${property.bedrooms === 1 ? "" : "s"}`}
                         </p>
                         <div className="hc-price">
                           UGX {formatRent(property.monthly_rent)}
-                          <small> / month</small>
+                          {property.listing_type === "sale" ? (
+                            property.negotiable ? <small> · Negotiable</small> : null
+                          ) : (
+                            <small> / month</small>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -2192,7 +2221,7 @@ export default function HomePage() {
                       "#627D98",
                   }}
                 >
-                  MONTHLY RENT
+                  {selectedProperty.listing_type === "sale" ? "SELLING PRICE" : "MONTHLY RENT"}
                 </small>
 
                 <strong
@@ -2211,6 +2240,29 @@ export default function HomePage() {
                   )}
                 </strong>
               </div>
+              {selectedProperty.listing_type === "sale" &&
+                (selectedProperty.land_size || selectedProperty.land_title || selectedProperty.negotiable) && (
+                  <>
+                    {selectedProperty.land_size && (
+                      <div style={{ background: "#F7F9FC", padding: "15px", borderRadius: "9px" }}>
+                        <small style={{ color: "#627D98" }}>LAND SIZE</small>
+                        <strong style={{ display: "block", marginTop: "5px" }}>{selectedProperty.land_size}</strong>
+                      </div>
+                    )}
+                    {selectedProperty.land_title && (
+                      <div style={{ background: "#F7F9FC", padding: "15px", borderRadius: "9px" }}>
+                        <small style={{ color: "#627D98" }}>LAND TITLE</small>
+                        <strong style={{ display: "block", marginTop: "5px" }}>{selectedProperty.land_title}</strong>
+                      </div>
+                    )}
+                    {selectedProperty.negotiable && (
+                      <div style={{ background: "#F7F9FC", padding: "15px", borderRadius: "9px" }}>
+                        <small style={{ color: "#627D98" }}>PRICE</small>
+                        <strong style={{ display: "block", marginTop: "5px" }}>Negotiable</strong>
+                      </div>
+                    )}
+                  </>
+                )}
             </div>
 
             {/* DESCRIPTION */}
@@ -2237,6 +2289,29 @@ export default function HomePage() {
               {selectedProperty.description ||
                 "No description has been provided for this property."}
             </p>
+
+            {safeVideoUrl(selectedProperty.video_url) && (
+              <div style={{ margin: "4px 0 16px" }}>
+                <a
+                  href={safeVideoUrl(selectedProperty.video_url) as string}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hc-video"
+                >
+                  <span className="hc-video-play">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#0B3B75" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+                  </span>
+                  <span className="hc-video-txt">
+                    <b>Watch video tour</b>
+                    <span>Opens on {videoPlatform(safeVideoUrl(selectedProperty.video_url) as string)} in a new tab</span>
+                  </span>
+                  <span className="hc-video-arr" aria-hidden="true">↗</span>
+                </a>
+                <small style={{ display: "block", marginTop: "6px", color: "#627D98", lineHeight: 1.4 }}>
+                  Public videos play without logging in. If the owner made the video private, the app may ask you to log in.
+                </small>
+              </div>
+            )}
 
             <p
               style={{

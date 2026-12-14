@@ -283,3 +283,18 @@ body {
 @media (min-width: 900px) {
   .hc-install { left: auto; right: 18px; bottom: 18px; width: 400px; margin: 0; }
 }
+
+/* =========================================================
+   RENT / BUY SWITCH, SALE TAGS AND VIDEO LINK
+   ========================================================= */
+.hc-mode { max-width: 1212px; margin: 12px 14px 0; display: grid; grid-template-columns: 1fr 1fr; background: #e3eaf3; border-radius: 999px; padding: 4px; }
+.hc-mode button { min-height: 0 !important; border: 0; background: none; color: #0B3B75; font-weight: 700; font-size: 14px; padding: 10px; border-radius: 999px; cursor: pointer; }
+.hc-mode button.on { background: #0B3B75; color: #fff; box-shadow: 0 2px 6px rgba(11,59,117,.3); }
+.hc-tag { position: absolute; left: 8px; bottom: 8px; background: #0B3B75; color: #fff; font-weight: 700; font-size: 11px; padding: 3px 9px; border-radius: 999px; }
+.hc-vid { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; background: rgba(11,59,117,.9); color: #fff; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+.hc-video { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid #0B3B75; border-radius: 14px; padding: 12px; text-decoration: none; color: #0B3B75; min-height: 0 !important; }
+.hc-video-play { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #F5B83D; display: grid; place-items: center; }
+.hc-video-txt b { display: block; font-size: 15px; }
+.hc-video-txt span { font-size: 12px; color: #4d5f73; }
+.hc-video-arr { margin-left: auto; font-size: 20px; }
+@media (min-width: 640px) { .hc-mode { margin-left: auto; margin-right: auto; width: calc(100% - 56px); } }
